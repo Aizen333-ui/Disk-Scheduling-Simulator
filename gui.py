@@ -179,7 +179,7 @@ class App(tk.Tk):
         try:
             requests, head, disk, direction, jump, options = self._parse_all()
             results = engine.run_all(requests, head, disk, direction, jump, seed=0, **options)
-        except ValueError as e:
+        except (ValueError, RuntimeError) as e:
             self.status_var.set(str(e))
             return
         self.status_var.set("")
@@ -199,7 +199,7 @@ class App(tk.Tk):
     def _draw_comparison(self) -> None:
         if not self.results:
             return
-        key = self.metric_keys[self.metric_var.get()]
+        key = self.metric_keys.get(self.metric_var.get(), "total_movement")
         self.cmp_fig.clf()
         ax1, ax2 = self.cmp_fig.subplots(1, 2)
         names = list(self.results)
@@ -214,7 +214,7 @@ class App(tk.Tk):
         """Redraw the head-path and time-view tabs for the selected algorithm."""
         self._stop_animation()
         result = self.results.get(self.algo_var.get())
-        if result is None:
+        if result is None or self.disk is None:
             return
         self.order_var.set("Service order: " + " \u2192 ".join(map(str, result.service_order)))
         plots.draw_head_path(self.path_ax, result, self.disk.cylinders)
@@ -225,7 +225,7 @@ class App(tk.Tk):
     # --------------------------------------------------------------- animation
     def animate(self) -> None:
         result = self.results.get(self.algo_var.get())
-        if result is None:
+        if result is None or self.disk is None:
             return
         self._stop_animation()
         self.tabs.select(0)

@@ -301,7 +301,7 @@ def make_policy(name: str, **options) -> Policy:
         policy = Deadline(fifo_batch=int(options.get("fifo_batch", 16)),
                           expire_ms=float(options.get("expire_ms", 100.0)))
     else:
-        raise ValueError(f"Unknown algorithm '{name}'.")
+        raise ValueError(f"Unknown algorithm '{name}'. Choose from: {', '.join(POLICY_NAMES)}.")
     policy.name = key
     return policy
 

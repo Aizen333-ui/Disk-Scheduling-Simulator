@@ -31,7 +31,7 @@ def main() -> None:
         disk = DiskModel(cylinders=args.size, rpm=args.rpm)
         results = run_all(requests, args.head, disk, args.direction, not args.no_jump,
                           [a.upper() for a in args.algorithms])
-    except ValueError as e:
+    except (ValueError, RuntimeError) as e:
         p.error(str(e))
 
     for name, r in results.items():
