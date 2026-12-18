@@ -4,9 +4,13 @@ Reference example (Silberschatz et al.): queue 98 183 37 122 14 124 65 67,
 head at 53, 200 cylinders.
 """
 
+import io
 import random
 import unittest
+from contextlib import redirect_stderr
+from unittest.mock import patch
 
+import cli
 import disk_scheduling as static
 from disk_model import DiskModel
 from engine import (DOWN, POLICY_NAMES, UP, Request, make_policy, requests_at_zero,
@@ -169,6 +173,32 @@ class TestMetrics(unittest.TestCase):
             simulate([Request(0, 5, 0.0), Request(0, 6, 0.0)], make_policy("FCFS"), DISK, 0)
         with self.assertRaises(ValueError):
             simulate([Request(0, 5, 0.0)], make_policy("FCFS"), DISK, 999)
+
+    def test_single_cylinder_disk_boundary(self):
+        disk = DiskModel(cylinders=1)
+        results = run_all([Request(0, 0, 0.0)], 0, disk)
+        for name, res in results.items():
+            with self.subTest(algorithm=name):
+                self.assertEqual(res.service_order, [0])
+                self.assertEqual(res.total_movement, 0)
+
+    def test_unknown_algorithm_error_lists_choices(self):
+        with self.assertRaises(ValueError) as ctx:
+            make_policy("ELEVATOR")
+        self.assertIn("FCFS", str(ctx.exception))
+
+    def test_cli_invalid_inputs_exit_cleanly(self):
+        for argv in (
+            ["cli.py", "--requests", "98", "--head", "53", "--algorithms", "BOGUS"],
+            ["cli.py", "--requests", "98 -5", "--head", "53"],
+        ):
+            with self.subTest(argv=argv):
+                buf = io.StringIO()
+                with patch("sys.argv", argv), redirect_stderr(buf):
+                    with self.assertRaises(SystemExit) as ctx:
+                        cli.main()
+                self.assertEqual(ctx.exception.code, 2)
+                self.assertTrue(buf.getvalue().strip())
 
 
 if __name__ == "__main__":

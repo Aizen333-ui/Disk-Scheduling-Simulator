@@ -32,6 +32,22 @@ class TestInputs(unittest.TestCase):
         with self.assertRaises(ValueError):
             inputs.build_disk("100", "7200", "5", "2", "0.1", "average")   # full stroke < track-to-track
 
+    def test_parse_requests_invalid_and_boundary(self):
+        self.assertEqual(inputs.parse_requests("  ,  "), [])
+        reqs = inputs.parse_requests("0@0")
+        self.assertEqual([(r.id, r.cylinder, r.arrival_ms) for r in reqs], [(0, 0, 0.0)])
+        for bad in ("-5", "-5@10", "98@-1", "98@", "@5", "98@5@10", "98@nan", "98@inf", "98@-inf"):
+            with self.subTest(token=bad):
+                with self.assertRaises(ValueError):
+                    inputs.parse_requests(bad)
+
+    def test_parse_number_non_finite_and_boundary(self):
+        self.assertEqual(inputs.parse_number("0", "X", float, 0), 0.0)
+        for bad in ("nan", "inf", "-inf"):
+            with self.subTest(value=bad):
+                with self.assertRaises(ValueError):
+                    inputs.parse_number(bad, "X", float, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
