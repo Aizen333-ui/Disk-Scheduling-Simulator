@@ -18,6 +18,14 @@ simplified model of Linux's mq-deadline scheduler (DEADLINE).
 
 Requests are cylinders, optionally with an arrival time: `98` or `98@12.5` (ms).
 
+## Request Input Details
+
+- Each request represents a disk cylinder number.
+- Arrival time is optional.
+- Requests without arrival time use only the cylinder number.
+- Requests with arrival time use the format `cylinder@arrival_time`.
+- Multiple requests can be supplied together through the command line.
+
 ## How it works
 - **Time model** (`disk_model.py`): service time = seek (grows with sqrt of distance,
   1 ms to 15 ms by default) + rotational latency (half a rotation at 7200 RPM, or random)
