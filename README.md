@@ -38,3 +38,15 @@ Requests are cylinders, optionally with an arrival time: `98` or `98@12.5` (ms).
 - `plots.py` charts; `inputs.py` input parsing
 - `disk_scheduling.py` original static algorithms (kept as a reference for the tests)
 - `test_*.py` unit tests
+
+## Algorithm Overview
+
+- **FCFS (First Come First Serve):** Processes disk requests in the order they arrive.
+- **SSTF (Shortest Seek Time First):** Selects the request closest to the current head position.
+- **SCAN:** Moves the disk head in one direction, servicing requests before reversing.
+- **C-SCAN:** Services requests in one direction and returns to the beginning to continue.
+- **LOOK:** Similar to SCAN but reverses at the last pending request.
+- **C-LOOK:** Similar to C-SCAN but jumps between the last and first pending requests.
+- **N-step SCAN:** Divides requests into batches and processes each batch using SCAN.
+- **FSCAN:** Uses two queues to prevent newly arriving requests from interfering with the active scan.
+- **DEADLINE:** Uses request expiration times to help prevent excessive waiting.
